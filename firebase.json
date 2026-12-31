@@ -1,0 +1,8 @@
+{
+  "hosting": {
+    "site": "how-receipt",
+    "public": ".",
+    "ignore": ["firebase.json", "**/.*", "**/.*/**"],
+    "headers": [{ "source": "**/!(*.woff2)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
+  }
+}
