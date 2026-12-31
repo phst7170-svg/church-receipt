@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>영수증 모음</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="영수증 모음 (확인용 미리보기)">
+<meta property="og:description" content="영수증을 찍어 올리면 한곳에 모이고, 회계장이 엑셀로 내려받는 앱">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#14532d">
+<style>
+@font-face{font-family:"Pretendard Variable";src:url(fonts/PretendardVariable.woff2) format("woff2");font-weight:45 920;font-display:swap}
+:root{color-scheme:light;--bg:#fff;--ink:#17211b;--soft:#5a6a60;--green:#14532d;--pale:#eef5f0;--line:#dbe6de;--act:#14532d;--onact:#fff;--err:#b3141f}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101612;--ink:#e9f2ec;--soft:#a5b8ab;--pale:#1c2720;--line:#2e3d33;--act:#8fdcab;--onact:#0b2414;--err:#ff9b9b}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;min-height:100dvh;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:22px;letter-spacing:-.025em;line-height:1.3}
+h2{font-size:17px;margin:28px 0 8px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border:0;border-radius:12px;background:var(--pale);color:var(--act);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:disabled{opacity:.55;cursor:default}
+.main{background:var(--act);color:var(--onact);width:100%;min-height:54px;font-size:17px;border-radius:14px}
+.danger{color:var(--err)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+#preview{background:#ffe08a;color:#3a2c00;padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:center;font-size:14px}
+#preview button{background:transparent;color:inherit;font-size:14px;min-height:36px;padding:4px 12px}
+#preview [aria-pressed=true]{background:#3a2c00;color:#ffe08a}
+header{background:var(--green);color:#fff;padding:18px 20px}
+header p{color:#cfe6d7;font-size:15px}
+header>*,main{width:100%;max-width:640px;margin-inline:auto}
+header>*{max-width:600px}
+main{flex:1;padding:20px 20px 32px}
+nav{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;max-width:213px;background:none;border-radius:0;color:var(--soft);min-height:56px;padding:8px 4px;border-top:3px solid transparent}
+nav [aria-pressed=true]{color:var(--act);font-weight:700;border-color:var(--act)}
+form{display:grid;gap:18px}
+label,legend{font-weight:600;font-size:15px;display:block;padding:0;margin-bottom:6px}
+fieldset{border:0;margin:0;padding:0}
+input,select{font:inherit;font-size:17px;color:var(--ink);background:var(--pale);border:1px solid transparent;border-radius:12px;padding:11px 14px;width:100%;min-height:50px}
+input::placeholder{color:var(--soft);opacity:1}
+.teams{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.teams label{margin:0;position:relative}
+.teams input{position:absolute;opacity:0;inset:0;height:100%;cursor:pointer}
+.teams span{display:grid;place-items:center;min-height:48px;border-radius:12px;background:var(--pale)}
+.teams input:checked+span{background:var(--act);color:var(--onact)}
+.teams input:focus-visible+span{outline:3px solid var(--act);outline-offset:2px}
+.shot{position:relative;display:grid;place-items:center;min-height:180px;border:2px dashed var(--act);border-radius:16px;background:var(--pale);color:var(--act);text-align:center;font-size:18px;cursor:pointer;margin:0;overflow:hidden}
+.shot small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.shot img{max-height:320px;max-width:100%;display:block}
+.shot input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+.shot:focus-within{outline:3px solid var(--act);outline-offset:2px}
+.err{color:var(--err);font-weight:600}
+.row{width:100%;display:flex;align-items:center;gap:14px;padding:12px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:inherit;text-align:start;font-weight:400;justify-content:flex-start}
+.row img{width:46px;height:58px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--line);flex:none}
+.row div{flex:1}
+.row b{display:block;font-weight:600;font-size:17px;line-height:1.4}
+.row p{color:var(--soft);font-size:14px}
+.won{font-weight:700;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.filter{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 14px}
+.sum .won{font-size:24px}
+.empty{padding:32px 0;color:var(--soft);text-align:center}
+.gate{padding:32px 0;display:grid;gap:18px}
+.note{background:var(--pale);border-radius:14px;padding:16px 18px;display:grid;gap:12px}
+dialog{border:0;border-radius:20px;padding:20px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog img{display:block;max-width:100%;max-height:50dvh;margin:0 auto 14px;border:1px solid var(--line);border-radius:10px}
+dl div{display:grid;grid-template-columns:5em 1fr;padding:9px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--soft)}dd{font-weight:500}
+.acts{display:flex;gap:10px;margin-top:16px}.acts button{flex:1}
+#toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-weight:600;width:max-content;max-width:calc(100vw - 32px)}
+</style>
+</head>
+<body>
+<div id="preview" role="group" aria-label="미리보기 화면 고르기">
+  <span>확인용 미리보기 · 저장되지 않으니 진짜 영수증은 올리지 마세요</span>
+  <span><button data-as="new">처음 온 사람</button><button data-as="kim">제출자</button><button data-as="boss">회계장</button></span>
+</div>
+<header><h1>영수증 모음</h1><p id="who"></p></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<dialog id="dlg" aria-label="영수증 자세히"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="vendor/exceljs.min.js"></script>
+<script>
+const TEAMS = ['싱어팀', '워십팀', '섬김팀', '악기팀'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const won = n => n.toLocaleString('ko-KR') + '원';
+const day = d => { const [y, m, t] = d.split('-'); return `${y}. ${+m}. ${+t}.`; };
+const today = (ago = 0) => new Date(Date.now() - ago * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+
+/* ---------- 자료: 지금은 예시, 다음 단계에서 Firebase 로 바꿀 부분 ---------- */
+let people = [
+  { id: 'boss', name: '회계장(예시)', team: '섬김팀', ok: true, boss: true },
+  { id: 'kim', name: '김예시', team: '싱어팀', ok: true },
+  { id: 'lee', name: '이예시', team: '악기팀', ok: true },
+  { id: 'park', name: '박예시', team: '워십팀', ok: false },
+];
+let receipts = [
+  ['kim', '싱어팀', '예시 카페', '연습 후 간식', 23500, 2],
+  ['lee', '악기팀', '예시 악기사', '기타 줄 교체', 48000, 5],
+  ['boss', '섬김팀', '예시 마트', '다과 준비', 67200, 9],
+  ['kim', '싱어팀', '예시 문구', '악보 파일', 12000, 33],
+].map(([by, team, shop, why, amount, ago], i) => ({
+  id: 'ex' + i, by, name: people.find(p => p.id === by).name, team, shop, why, amount, date: today(ago), photo: samplePhoto(shop, today(ago), amount),
+}));
+function samplePhoto(shop, date, amount) {
+  const c = Object.assign(document.createElement('canvas'), { width: 360, height: 480 }), g = c.getContext('2d');
+  g.fillStyle = '#fbfaf5'; g.fillRect(0, 0, 360, 480);
+  g.fillStyle = '#222'; g.textAlign = 'center';
+  g.font = '700 30px sans-serif'; g.fillText(shop, 180, 80);
+  g.font = '20px sans-serif'; g.fillText(date, 180, 130); g.fillText('- - - - - - - - - - - - - - -', 180, 180);
+  g.font = '700 32px sans-serif'; g.fillText(won(amount), 180, 250);
+  g.fillStyle = '#b3141f'; g.font = '700 24px sans-serif'; g.fillText('예시 영수증', 180, 400);
+  return c.toDataURL('image/jpeg', .8);
+}
+
+/* ---------- 화면 ---------- */
+let uid = 'kim', signedIn = true, tab = 'add', photo = '', month = '', team = '';
+const me = () => signedIn && people.find(p => p.id === uid);
+
+function render() {
+  const m = me();
+  document.querySelectorAll('#preview button').forEach(b => b.setAttribute('aria-pressed', b.dataset.as === uid));
+  $('#who').textContent = m ? `${m.name} · ${m.boss ? '회계장' : m.team}` : '찍어서 올리면 한곳에 모여요';
+  const tabs = !m?.ok ? [] : m.boss ? [['all', '모인 영수증'], ['add', '올리기'], ['people', '사람']] : [['add', '올리기'], ['mine', '내 내역']];
+  $('#nav').hidden = !tabs.length;
+  $('#nav').innerHTML = tabs.map(([k, t]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${t}${k === 'people' && people.some(p => !p.ok) ? ` (${people.filter(p => !p.ok).length})` : ''}</button>`).join('');
+  $('#main').innerHTML = !signedIn ? loginView() : !m ? joinView() : !m.ok ? waitView() : { add: addView, mine: mineView, all: allView, people: peopleView }[tab](m);
+}
+const teamPick = now => `<fieldset><legend>부서</legend><div class="teams">${TEAMS.map(t => `<label><input type="radio" name="team" value="${t}" required ${t === now ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
+
+function loginView() {
+  const kakao = /KAKAOTALK/i.test(navigator.userAgent);
+  return `<div class="gate">${kakao ? `<div class="note"><p><b>카카오톡 안에서는 로그인이 막힐 수 있어요.</b> 사파리나 크롬으로 열어 주세요.</p>
+    <a class="btn main" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">다른 브라우저로 열기</a></div>` : ''}
+    <p>영수증을 올리려면 구글 계정으로 로그인해 주세요. 처음이면 회계장이 승인한 뒤부터 쓸 수 있어요.</p>
+    <button class="main" data-do="login">Google 계정으로 로그인</button></div>`;
+}
+const joinView = () => `<form id="join"><p>회계장이 알아볼 수 있게 실명을 적어 주세요.</p>
+  <div><label for="name">이름</label><input id="name" name="name" autocomplete="name" maxlength="20" required></div>${teamPick()}
+  <button class="main">승인 요청</button></form>`;
+const waitView = () => `<div class="gate"><h1>승인을 기다리고 있어요</h1><p>회계장이 승인하면 영수증을 올릴 수 있어요.</p></div>`;
+
+const addView = m => `<form id="add">
+  <div><label class="shot" id="shot">${shotInner()}</label></div>
+  <div><label for="amount">금액</label><input id="amount" name="amount" inputmode="numeric" placeholder="예: 23,500" autocomplete="off" required></div>
+  <div><label for="shop">사용처</label><input id="shop" name="shop" placeholder="예: ○○마트" maxlength="40" autocomplete="off" required></div>
+  <div><label for="why">사용 목적</label><input id="why" name="why" placeholder="예: 연습 후 간식" maxlength="80" autocomplete="off" required></div>
+  <div><label for="date">사용 날짜</label><input id="date" name="date" type="date" value="${today()}" max="${today()}" required></div>
+  ${teamPick(m.team)}
+  <p class="err" id="err" role="alert" hidden></p>
+  <button class="main">영수증 올리기</button></form>`;
+const shotInner = () => (photo ? `<img src="${photo}" alt="고른 영수증 사진">` : `<span>영수증 사진 찍기<small>금액과 날짜가 보이게 찍어 주세요</small></span>`)
+  + `<input type="file" id="file" accept="image/*" aria-label="영수증 사진 ${photo ? '바꾸기' : '찍기 또는 고르기'}">`;
+
+const row = (r, name) => `<button class="row" data-open="${esc(r.id)}"><img src="${r.photo}" alt=""><div><b>${esc(r.shop)}</b><p>${day(r.date)} · ${esc(r.team)}${name ? ' · ' + esc(r.name) : ''}</p></div><span class="won">${won(r.amount)}</span></button>`;
+const byDate = (a, b) => b.date.localeCompare(a.date);
+const mineView = m => receipts.filter(r => r.by === m.id).sort(byDate).map(r => row(r)).join('') || '<p class="empty">아직 올린 영수증이 없어요.</p>';
+
+const picked = () => receipts.filter(r => (!month || r.date.startsWith(month)) && (!team || r.team === team)).sort(byDate);
+function allView() {
+  const months = [...new Set(receipts.map(r => r.date.slice(0, 7)))].sort().reverse(), list = picked();
+  const opt = (v, t, now) => `<option value="${v}" ${v === now ? 'selected' : ''}>${t}</option>`;
+  return `<div class="filter">
+    <div><label for="month">기간</label><select id="month">${opt('', '전체 기간', month)}${months.map(v => opt(v, `${v.slice(0, 4)}년 ${+v.slice(5)}월`, month)).join('')}</select></div>
+    <div><label for="team">부서</label><select id="team">${opt('', '전체 부서', team)}${TEAMS.map(v => opt(v, v, team)).join('')}</select></div></div>
+    <div class="sum"><span>${list.length}건</span><span class="won">${won(list.reduce((s, r) => s + r.amount, 0))}</span></div>
+    <button class="main" data-do="excel" ${list.length ? '' : 'disabled'}>엑셀 내려받기</button>
+    ${list.map(r => row(r, true)).join('') || '<p class="empty">이 조건에 맞는 영수증이 없어요.</p>'}`;
+}
+function peopleView() {
+  const line = (p, b) => `<div class="row"><div><b>${esc(p.name)}</b><p>${p.team}</p></div>${b}</div>`;
+  const wait = people.filter(p => !p.ok), on = people.filter(p => p.ok);
+  return `<h2 style="margin-top:0">승인 기다리는 사람</h2>${wait.map(p => line(p, `<button data-ok="${p.id}">승인</button><button class="danger" data-out="${p.id}">거절</button>`)).join('') || '<p class="empty">기다리는 사람이 없어요.</p>'}
+    <h2>쓰고 있는 사람</h2>${on.map(p => line(p, p.boss ? '회계장' : `<button class="danger" data-out="${p.id}">내보내기</button>`)).join('')}`;
+}
+function openReceipt(id) {
+  const r = receipts.find(x => x.id === id);
+  $('#dlg').innerHTML = `<img src="${r.photo}" alt="${esc(r.shop)} 영수증"><dl>${[['금액', won(r.amount)], ['날짜', day(r.date)], ['부서', r.team], ['이름', r.name], ['사용처', r.shop], ['사용 목적', r.why]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    <div class="acts"><button class="danger" data-del="${esc(r.id)}">지우기</button><button data-do="close" autofocus>닫기</button></div>`;
+  $('#dlg').showModal();
+}
+let toastT;
+function toast(t) { $('#toast').textContent = t; $('#toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('#toast').hidden = true, 2600); }
+
+/* ---------- 사진 줄이기: 글자가 읽히는 크기로, 한 장 700KB 아래 ---------- */
+async function shrink(file) {
+  const img = new Image(), url = URL.createObjectURL(file);
+  try { img.src = url; await img.decode(); } finally { URL.revokeObjectURL(url); }
+  const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = Object.assign(document.createElement('canvas'), { width: Math.round(img.naturalWidth * k), height: Math.round(img.naturalHeight * k) });
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  let q = .75, out;
+  do { out = c.toDataURL('image/jpeg', q); q -= .15; } while (out.length > 7e5 && q > .2);
+  return out;
+}
+const sizeOf = src => new Promise(k => { const i = new Image(); i.onload = () => k([i.naturalWidth, i.naturalHeight]); i.src = src; });
+
+/* ---------- 엑셀 ---------- */
+async function makeExcel(list) {
+  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('영수증', { views: [{ state: 'frozen', ySplit: 1 }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:1' } });
+  ws.columns = [['날짜', 13], ['부서', 11], ['이름', 13], ['사용처', 24], ['사용 목적', 32], ['금액', 14], ['영수증 사진', 20]].map(([header, width]) => ({ header, width }));
+  list = [...list].reverse();
+  for (const r of list) {
+    const x = ws.addRow([new Date(r.date), r.team, r.name, r.shop, r.why, r.amount]);
+    x.height = 120;
+    const [w, h] = await sizeOf(r.photo), k = Math.min(130 / w, 150 / h);
+    ws.addImage(wb.addImage({ base64: r.photo, extension: 'jpeg' }), { tl: { col: 6.05, row: x.number - 1 + .03 }, ext: { width: w * k, height: h * k }, editAs: 'oneCell' });
+  }
+  const last = list.length + 1;
+  ws.addRow(['합계', '', '', '', '', { formula: `SUM(F2:F${last})`, result: list.reduce((s, r) => s + r.amount, 0) }]);
+  ws.getColumn(1).numFmt = 'yyyy-mm-dd';
+  ws.getColumn(6).numFmt = '#,##0';
+  ws.eachRow((x, n) => {
+    for (let i = 1; i <= 7; i++) {
+      const c = x.getCell(i), head = n === 1, sum = n === last + 1;
+      c.font = { name: '맑은 고딕', size: 11, bold: head || sum, color: { argb: head ? 'FFFFFFFF' : 'FF17211B' } };
+      c.alignment = { vertical: 'middle', wrapText: true, horizontal: head ? 'center' : i === 6 ? 'right' : i < 4 ? 'center' : 'left' };
+      c.border = { bottom: { style: 'thin', color: { argb: 'FFDBE6DE' } } };
+      if (head || sum) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: head ? 'FF14532D' : 'FFEEF5F0' } };
+    }
+  });
+  ws.getRow(1).height = ws.getRow(last + 1).height = 26;
+  return wb.xlsx.writeBuffer();
+}
+async function saveExcel(btn) {
+  btn.disabled = true; btn.textContent = '만드는 중…';
+  try {
+    const url = URL.createObjectURL(new Blob([await makeExcel(picked())], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    Object.assign(document.createElement('a'), { href: url, download: `영수증_${month || '전체'}${team ? '_' + team : ''}.xlsx` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 6e4);
+  } catch (e) { console.error(e); toast('엑셀을 만들지 못했어요. 다시 눌러 주세요.'); }
+  btn.disabled = false; btn.textContent = '엑셀 내려받기';
+}
+
+/* ---------- 누르기 · 적기 ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.as) { uid = d.as; signedIn = uid !== 'new' || people.some(p => p.id === 'new'); photo = ''; tab = me()?.boss ? 'all' : 'add'; render(); }
+  else if (d.tab) { tab = d.tab; render(); scrollTo(0, 0); }
+  else if (d.open) openReceipt(d.open);
+  else if (d.ok) { people.find(p => p.id === d.ok).ok = true; render(); toast('승인했어요.'); }
+  else if (d.out || d.del) {
+    if (!d.sure) { d.sure = 1; b.textContent = '한 번 더 누르기'; return; }
+    if (d.out) people = people.filter(p => p.id !== d.out);
+    else { receipts = receipts.filter(r => r.id !== d.del); $('#dlg').close(); if (!receipts.some(r => r.date.startsWith(month))) month = ''; toast('지웠어요.'); }
+    render();
+  }
+  else if (d.do === 'login') { signedIn = true; render(); }
+  else if (d.do === 'close') $('#dlg').close();
+  else if (d.do === 'excel') saveExcel(b);
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'amount') { const n = e.target.value.replace(/\D/g, '').slice(0, 9); e.target.value = n && (+n).toLocaleString('ko-KR'); }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'month') { month = t.value; render(); $('#month').focus(); }
+  if (t.id === 'team') { team = t.value; render(); $('#team').focus(); }
+  if (t.id === 'file' && t.files[0]) {
+    try { photo = await shrink(t.files[0]); $('#err').hidden = true; } catch { toast('이 사진은 열 수 없어요. 다시 찍어 주세요.'); }
+    if ($('#shot')) $('#shot').innerHTML = shotInner();
+  }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target)), m = me();
+  if (e.target.id === 'join') { people.push({ id: uid, name: f.name.trim(), team: f.team, ok: false }); return render(); }
+  const amount = +f.amount.replace(/\D/g, ''), bad = !photo ? '영수증 사진을 먼저 찍어 주세요.' : !amount ? '금액을 적어 주세요.' : '';
+  if (bad) { $('#err').textContent = bad; $('#err').hidden = false; return; }
+  receipts.push({ id: crypto.randomUUID(), by: m.id, name: m.name, team: f.team, shop: f.shop.trim(), why: f.why.trim(), amount, date: f.date, photo });
+  photo = ''; tab = m.boss ? 'all' : 'mine'; render(); scrollTo(0, 0); toast('영수증을 올렸어요.');
+});
+render();
+</script>
+</body>
+</html>
