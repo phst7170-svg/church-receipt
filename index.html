@@ -2,10 +2,15 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>영수증 모음</title>
+<title>HOW 영수증 모음</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="HOW 영수증">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta property="og:title" content="영수증 모음">
+<meta property="og:title" content="HOW 영수증 모음">
 <meta property="og:description" content="영수증을 찍어 올리면 품목별로 읽어 모으고, 구글 시트로 옮기는 앱">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#0a0a0a">
@@ -103,7 +108,8 @@ input[type=checkbox]{width:22px;height:22px;min-height:22px;margin:0;padding:0;a
 .sheet th{background:#13522c;color:#fff}.sheet th,.sheet td{border:1px solid #8a8a84;padding:6px 5px;text-align:center}
 .sheet th,.sheet td:not(:first-child){white-space:nowrap}
 .sheet .minus{color:#c00}
-#gsi{color-scheme:light;min-height:44px}
+.google{gap:10px}
+.app{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #toast{pointer-events:none;position:fixed;z-index:3;left:50%;bottom:148px;transform:translateX(-50%);background:var(--act);color:var(--onact);padding:12px 20px;border-radius:10px;font-weight:700;width:max-content;max-width:calc(100vw - 32px)}
 </style>
 </head>
@@ -122,6 +128,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:22px;margin:0;padding:0;a
 const API = 'https://script.google.com/macros/s/AKfycbya9nt2G5-0OPStPjToFCZeTh6uUjbZSyd05vT7OkqYEaxdQRgNwUmDYvs4eEsTBXvQig/exec', CLIENT_ID = '721303737710-r0oqiaucqn7r8190pfehtmdak13q6f3a.apps.googleusercontent.com';
 // 주소 끝에 ?preview 를 붙이면 로그인 없이 예시로 둘러보는 확인용 화면이 열린다
 const LIVE = !new URLSearchParams(location.search).has('preview');
+const VERSION = '1.0';
 const TEAMS = ['싱어팀', '워십팀', '섬김팀', '악기팀'];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -183,7 +190,6 @@ function render() {
   document.querySelectorAll('#preview button').forEach(b => b.setAttribute('aria-pressed', b.dataset.as === as));
   $('#main').innerHTML = !LIVE && as === 'sheet' ? sheetView() : !loaded ? loginView() : !me ? '<p class="empty">불러오는 중…</p>'
     : me.state === '없음' ? joinView() : !on ? waitView() : tab === 'mine' ? mineView() : tab === 'box' ? boxView() : draft ? checkView() : addView();
-  if ($('#gsi')) googleButton();
   if ($('#save')) reckon();
   if ($('#upload')) tally();
 }
@@ -194,8 +200,15 @@ function loginView() {
   return `<div class="gate">${kakao ? `<div class="note"><p><b>카카오톡 안에서는 로그인이 막힐 수 있어요.</b> 사파리나 크롬으로 열어 주세요.</p>
     <a class="btn main" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">다른 브라우저로 열기</a></div>` : ''}
     <p>영수증을 올리려면 구글 계정으로 로그인해 주세요. 처음이면 회계장이 승인한 뒤부터 쓸 수 있어요.</p>
-    ${LIVE ? '<div id="gsi"></div>' : '<button class="main" data-do="demo-login">Google 계정으로 로그인</button>'}<p class="soft">${LIVE ? '<a class="plain" href="?preview">로그인 없이 예시로 둘러보기</a> · ' : ''}<a class="plain" href="privacy.html">개인정보 안내</a></p></div>`;
+    <button class="main google" data-do="login"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Google 계정으로 로그인</button>${installView()}<p class="soft">버전 ${VERSION} · <a class="plain" href="privacy.html">개인정보 안내</a></p></div>`;
 }
+// 안드로이드 · 컴퓨터는 설치 창을 띄우고, 아이폰은 설치 창이 없어 방법만 알려 준다
+let install = null;
+const iphone = /iPhone|iPad/.test(navigator.userAgent), installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+const installView = () => !LIVE || installed ? '' : install ? '<div class="note app"><p>홈 화면에 두고 앱처럼 쓸 수 있어요.</p><button type="button" data-do="install">앱 설치</button></div>'
+  : iphone ? '<div class="note"><p>사파리 아래쪽 <b>공유</b>를 누르고 <b>홈 화면에 추가</b>를 고르면 앱처럼 쓸 수 있어요.</p></div>' : '';
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); install = e; if (!busy && !draft && !$('#join')) render(); });
+addEventListener('appinstalled', () => { install = null; if (!busy && !draft && !$('#join')) render(); });
 const joinView = () => `<form id="join"><p>회계장이 알아볼 수 있게 실명을 적어 주세요.</p>
   <div><label for="name">이름</label><input id="name" name="name" autocomplete="name" maxlength="20" required></div>${teamPick()}
   <p class="err" id="err" role="alert"></p><button class="main">승인 요청</button></form>`;
@@ -208,7 +221,7 @@ const addView = () => `<form id="read">
   <p class="soft">집 주소, 전화번호, 카드번호는 가리거나 잘라서 올려 주세요. <a class="plain" href="privacy.html">개인정보 안내</a></p>
   <p class="err" id="err" role="alert"></p>
   <button class="main" ${photos.length && !busy ? '' : 'disabled'}>${busy || '영수증 읽기'}</button>
-  ${busy ? '<p class="empty" style="padding:0">사진에서 품목과 금액을 읽고 있어요. 조금 걸릴 수 있어요.</p>' : ''}</form>`;
+  ${busy ? '<p class="empty" style="padding:0">사진에서 품목과 금액을 읽고 있어요. 조금 걸릴 수 있어요.</p>' : ''}</form>${photos.length ? '' : `<div style="margin-top:20px">${installView()}</div>`}`;
 
 const itemRow = (it, i) => `<div class="item ${it.minus ? 'minus' : ''}" data-i="${i}">
   <div><label for="n${i}">품목</label><input id="n${i}" data-k="name" value="${esc(it.name)}" maxlength="80"></div>
@@ -293,23 +306,40 @@ async function openMine() { list = null; render(); try { list = (await call('min
 async function openBox() { box = null; render(); try { box = await call('all'); } catch (e) { toast(e.message); box = { list: [] }; } if (tab === 'box') render(); }
 const go = t => { tab = t; t === 'mine' ? openMine() : t === 'box' ? openBox() : render(); scrollTo(0, 0); };
 function reset() { photos = []; draft = ai = null; id = ''; }
-function googleButton() {
-  if (!window.google?.accounts) return setTimeout(() => $('#gsi') && googleButton(), 200);
-  google.accounts.id.initialize({ client_id: CLIENT_ID, auto_select: true, callback: r => { token = r.credential; enter(); } });
-  google.accounts.id.renderButton($('#gsi'), { size: 'large', text: 'signin_with', locale: 'ko', width: 300 });
-  google.accounts.id.prompt();
+// 홈 화면 앱에서는 로그인 팝업이 막힐 수 있어서, 구글 화면으로 갔다가 돌아오는 방식을 쓴다
+function goLogin() {
+  const nonce = crypto.randomUUID();
+  localStorage.setItem('receipt-nonce', nonce);
+  // 작성하던 내용은 돌아와서 이어 쓰게 잠깐 둔다. 사진이 너무 크면 두지 못한다
+  if (draft) try { sessionStorage.setItem('receipt-draft', JSON.stringify({ photos, draft, ai, id })); } catch {}
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: CLIENT_ID, redirect_uri: location.origin + location.pathname, response_type: 'id_token', scope: 'openid email', prompt: 'select_account', nonce, state: nonce });
+}
+function backFromGoogle() {
+  const q = new URLSearchParams(location.hash.slice(1)), nonce = localStorage.getItem('receipt-nonce');
+  if (!q.has('state')) return;
+  history.replaceState(null, '', location.pathname);
+  const kept = JSON.parse(sessionStorage.getItem('receipt-draft'));
+  sessionStorage.removeItem('receipt-draft');
+  if (kept) ({ photos, draft, ai, id } = kept);
+  localStorage.removeItem('receipt-nonce');
+  const t = q.get('id_token');
+  // 내가 시작한 로그인의 답인지 확인한다
+  if (t && nonce && q.get('state') === nonce && JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).nonce === nonce) token = t;
+  else if (q.get('error') !== 'access_denied') toast('로그인하지 못했어요. 다시 눌러 주세요.');
 }
 document.addEventListener('click', async e => {
   const big = e.target.closest('[data-big]');
   if (big) { e.preventDefault(); const im = big.firstChild; im.style.cssText = im.style.height ? '' : 'height:auto;max-width:100%'; return; }
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (b.id === 'out') { google.accounts?.id.disableAutoSelect(); reset(); list = box = null; tab = 'add'; signOut(); }
+  if (b.id === 'out') { reset(); list = box = null; tab = 'add'; signOut(); }
   else if (d.as) { as = d.as; reset(); loaded = as !== 'new'; if (WHO[as]) demoMe = WHO[as]; me = as === 'new' ? null : demoMe; go(as === 'boss' ? 'box' : 'add'); }
   else if (d.tab) go(d.tab);
   else if (d.drop) { photos.splice(+d.drop, 1); render(); }
   else if (d.cut) { draft.items.splice(+d.cut, 1); render(); }
-  else if (d.do === 'demo-login') { demoMe = { state: '없음' }; enter(); }
+  else if (d.do === 'login' && LIVE) goLogin();
+  else if (d.do === 'login') { demoMe = { state: '없음' }; enter(); }
+  else if (d.do === 'install') { install.prompt(); install = null; render(); }
   else if (d.do === 'demo-photo') { photos = [demoPhoto()]; render(); }
   else if (d.do === 'again') enter();
   else if (d.do === 'upload' && !busy) {
@@ -370,7 +400,7 @@ document.addEventListener('submit', async e => {
   }
 });
 if (LIVE) {
-  document.head.append(Object.assign(document.createElement('script'), { src: 'https://accounts.google.com/gsi/client', async: true }));
+  backFromGoogle();
   token ? enter() : render();
 } else { $('#preview').hidden = false; me = demoMe; loaded = true; render(); }
 </script>
