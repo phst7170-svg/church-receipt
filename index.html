@@ -27,7 +27,8 @@ header>div,#preview>div{width:100%;max-width:640px;margin-inline:auto;padding-in
 header>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
 h1{font-size:16px;font-weight:500;display:flex;align-items:baseline;gap:10px;white-space:nowrap}
 h1 b{font-size:22px;font-weight:800;letter-spacing:0;color:#fff}
-#who{color:var(--soft);font-size:14px;text-align:right}
+#who{color:var(--soft);font-size:14px;text-align:right;margin-left:auto}
+#out{border:0;background:none;color:var(--soft);font-size:14px;font-weight:500;padding:0;white-space:nowrap}
 #preview{background:var(--panel);border-bottom:1px solid var(--line);color:var(--soft);font-size:14px}
 #preview p{padding-top:10px}
 #preview .tabs{display:flex}
@@ -107,7 +108,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:22px;margin:0;padding:0;a
 </style>
 </head>
 <body>
-<header><div><h1><b>HOW</b>영수증 모음</h1><p id="who"></p></div></header>
+<header><div><h1><b>HOW</b>영수증 모음</h1><p id="who"></p><button id="out" hidden>로그아웃</button></div></header>
 <div id="preview" hidden><div>
   <p>확인용 미리보기예요. 예시 영수증만 쓰고 저장되지 않아요.</p>
   <div class="tabs" role="group" aria-label="미리보기 화면 고르기"><button data-as="new">처음 온 사람</button><button data-as="kim">제출자</button><button data-as="boss">회계장</button><button data-as="sheet">시트</button></div>
@@ -130,7 +131,7 @@ const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seo
 const total = items => items.reduce((s, i) => s + i.price * i.qty, 0);
 
 /* ---------- 서버 ---------- */
-let token = sessionStorage.getItem('receipt-token') || '';
+let token = localStorage.getItem('receipt-login') || '';
 async function call(what, more = {}) {
   if (!LIVE) return sample(what, more);
   let r;
@@ -140,7 +141,7 @@ async function call(what, more = {}) {
   if (r.error) throw Error(r.error);
   return r;
 }
-function signOut() { token = ''; sessionStorage.removeItem('receipt-token'); me = null; loaded = false; render(); }
+function signOut() { token = ''; localStorage.removeItem('receipt-login'); me = null; loaded = false; render(); }
 
 /* ---------- 확인용 미리보기 (?preview) ---------- */
 const DEMO = { shop: '예시 밀크티 강동점', date: today(), total: 21600, items: [
@@ -176,6 +177,7 @@ let me = null, tab = 'add', photos = [], draft = null, ai = null, id = '', busy 
 function render() {
   const boss = me?.state === '회계장', on = boss || me?.state === '승인';
   $('#who').textContent = me?.name ? `${me.name} · ${me.team}` : '';
+  $('#out').hidden = !LIVE || !me || !!busy;
   $('#nav').hidden = !on || as === 'sheet';
   $('#nav').innerHTML = [['add', '올리기'], ['mine', '내 영수증'], ...(boss ? [['box', '모아 보기']] : [])].map(([k, t]) => `<button data-tab="${k}" aria-pressed="${k === tab}" ${busy ? 'disabled' : ''}>${t}</button>`).join('');
   document.querySelectorAll('#preview button').forEach(b => b.setAttribute('aria-pressed', b.dataset.as === as));
@@ -284,7 +286,7 @@ async function shrink(file) {
 /* ---------- 하는 일 ---------- */
 async function enter() {
   loaded = true; me = null; render();
-  try { me = await call('me'); } catch (e) { loaded = false; render(); toast(e.message); return; }
+  try { me = await call('me'); if (LIVE) localStorage.setItem('receipt-login', token = me.session); } catch (e) { loaded = false; render(); toast(e.message); return; }
   me.state === '회계장' && !photos.length ? go('box') : render();
 }
 async function openMine() { list = null; render(); try { list = (await call('mine')).list; } catch (e) { toast(e.message); list = []; } if (tab === 'mine') render(); }
@@ -293,7 +295,7 @@ const go = t => { tab = t; t === 'mine' ? openMine() : t === 'box' ? openBox() :
 function reset() { photos = []; draft = ai = null; id = ''; }
 function googleButton() {
   if (!window.google?.accounts) return setTimeout(() => $('#gsi') && googleButton(), 200);
-  google.accounts.id.initialize({ client_id: CLIENT_ID, auto_select: true, callback: r => { token = r.credential; sessionStorage.setItem('receipt-token', token); enter(); } });
+  google.accounts.id.initialize({ client_id: CLIENT_ID, auto_select: true, callback: r => { token = r.credential; enter(); } });
   google.accounts.id.renderButton($('#gsi'), { size: 'large', text: 'signin_with', locale: 'ko', width: 300 });
   google.accounts.id.prompt();
 }
@@ -302,7 +304,8 @@ document.addEventListener('click', async e => {
   if (big) { e.preventDefault(); const im = big.firstChild; im.style.cssText = im.style.height ? '' : 'height:auto;max-width:100%'; return; }
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (d.as) { as = d.as; reset(); loaded = as !== 'new'; if (WHO[as]) demoMe = WHO[as]; me = as === 'new' ? null : demoMe; go(as === 'boss' ? 'box' : 'add'); }
+  if (b.id === 'out') { google.accounts?.id.disableAutoSelect(); reset(); list = box = null; tab = 'add'; signOut(); }
+  else if (d.as) { as = d.as; reset(); loaded = as !== 'new'; if (WHO[as]) demoMe = WHO[as]; me = as === 'new' ? null : demoMe; go(as === 'boss' ? 'box' : 'add'); }
   else if (d.tab) go(d.tab);
   else if (d.drop) { photos.splice(+d.drop, 1); render(); }
   else if (d.cut) { draft.items.splice(+d.cut, 1); render(); }
