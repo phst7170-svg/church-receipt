@@ -159,7 +159,7 @@ function loginView() {
   return `<div class="gate">${kakao ? `<div class="note"><p><b>카카오톡 안에서는 로그인이 막힐 수 있어요.</b> 사파리나 크롬으로 열어 주세요.</p>
     <a class="btn main" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">다른 브라우저로 열기</a></div>` : ''}
     <p>영수증을 올리려면 구글 계정으로 로그인해 주세요. 처음이면 회계장이 승인한 뒤부터 쓸 수 있어요.</p>
-    ${API ? '<div id="gsi"></div>' : '<button class="main" data-do="demo-login">Google 계정으로 로그인</button>'}</div>`;
+    ${API ? '<div id="gsi"></div>' : '<button class="main" data-do="demo-login">Google 계정으로 로그인</button>'}<p><a href="privacy.html" style="color:inherit">개인정보 안내</a></p></div>`;
 }
 const joinView = () => `<form id="join"><p>회계장이 알아볼 수 있게 실명을 적어 주세요.</p>
   <div><label for="name">이름</label><input id="name" name="name" autocomplete="name" maxlength="20" required></div>${teamPick()}
@@ -170,6 +170,7 @@ const addView = () => `<form id="read">
   ${photos.length ? `<div class="pics">${photos.map((p, i) => `<div><img src="${p}" alt="영수증 사진 ${i + 1}"><button type="button" data-drop="${i}" ${busy ? 'disabled' : ''}>빼기</button></div>`).join('')}</div>` : ''}
   ${photos.length < 5 && !busy ? (API ? `<label class="shot"><span>${photos.length ? '사진 더하기' : '영수증 찍기 · 고르기'}<small>배달앱은 메뉴와 결제금액이 모두 보이게, 여러 장이어도 돼요</small></span><input type="file" id="file" accept="image/*" multiple aria-label="영수증 사진 고르기"></label>`
     : photos.length ? '' : '<button type="button" class="shot" data-do="demo-photo"><span>예시 영수증 넣어 보기<small>실제 앱에서는 여기서 사진을 찍거나 골라요</small></span></button>') : ''}
+  <p>집 주소, 전화번호, 카드번호는 가리거나 잘라서 올려 주세요. <a href="privacy.html" style="color:inherit">개인정보 안내</a></p>
   <p class="err" id="err" role="alert"></p>
   <button class="main" ${photos.length && !busy ? '' : 'disabled'}>${busy || '영수증 읽기'}</button>
   ${busy ? '<p class="empty" style="padding:0">사진에서 품목과 금액을 읽고 있어요. 조금 걸릴 수 있어요.</p>' : ''}</form>`;
